@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>风誓桥 · Gemini 战记</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+<canvas id="world"></canvas>
+<canvas id="board" aria-label="风誓桥战场"></canvas>
+<div class="shade"></div>
+<header class="plate">
+ <button id="campaign" title="战役选关" class="flag"><i data-lucide="map"></i></button>
+ <div><h1><span id="episode"></span><span id="stage"></span></h1><div id="quest" class="quest"></div></div>
+</header>
+<section id="round" class="plate"><span id="phase">我方回合</span><strong id="turn">01</strong></section>
+<nav class="plate">
+ <button id="danger" title="敌方攻击范围" aria-pressed="false"><i data-lucide="crosshair"></i></button>
+ <button id="levels" title="地形高度" aria-pressed="false"><i data-lucide="mountain"></i></button>
+ <button id="rotate" title="切换视角"><i data-lucide="rotate-3d"></i></button>
+ <button id="zoom" title="放大或复原战场"><i data-lucide="scan-search"></i></button>
+ <button id="sound" title="战斗音效"><i data-lucide="volume-2"></i></button>
+ <button id="menu" title="战斗菜单"><i data-lucide="menu"></i></button>
+</nav>
+<div id="advice"><i data-lucide="feather"></i><span id="lesson"></span></div>
+<div id="toast" role="status"></div>
+<div id="message"><strong id="primary"></strong><small id="detail"></small></div>
+<section id="party" class="plate">
+ <button id="face" title="角色属性与成长" aria-label="角色属性与成长"></button>
+ <div class="info">
+  <div class="name"><b>Gemini</b><span id="level"></span><span id="job"></span></div>
+  <div class="stat"><b>HP</b><div><span id="life"></span></div><em id="hp"></em></div>
+  <div class="stat"><b>MP</b><div><span id="mana"></span></div><em id="mp"></em></div>
+  <div class="stat"><b>XP</b><div><span id="expbar"></span></div><em id="xp"></em></div>
+ </div>
+ <button id="gear"><i data-lucide="shirt"></i><span>转职换装</span></button>
+</section>
+<section class="actions plate">
+ <button id="move"><i></i><span>移动</span></button>
+ <button id="attack"><i></i><span>攻击</span></button>
+ <button id="magic"><i></i><span>双星落</span></button>
+ <button id="wait"><i></i><span>防守</span></button>
+</section>
+<dialog id="sheet" aria-label="角色属性与成长">
+ <div class="title"><i data-lucide="book-open"></i><h2>角色志</h2><button class="close" title="返回"><i data-lucide="x"></i></button></div>
+ <div id="roster"></div>
+ <div class="folio">
+  <div class="identity">
+   <div id="fullFigure"></div>
+   <div class="who"><h2 id="profileName"></h2><div id="profileRole"></div>
+   <div class="progress"><span id="profileExp"></span></div><div id="progressLabel"></div></div>
+  </div>
+  <div>
+   <div id="derived"></div>
+   <table><thead><tr><th>属性</th><th>当前</th><th>成长率</th><th>下一级</th><th>每点作用</th></tr></thead><tbody id="attributes"></tbody></table>
+   <p id="ability"></p>
+  </div>
+ </div>
+ <div class="legend">造成伤害 +20 经验，击败再加 30，过关 +50。每 100 经验升 1 级。成长值按升级次数 × 成长率四舍五入。</div>
+</dialog>
+<dialog id="duel" aria-label="单人交锋">
+ <canvas id="duelScene"></canvas>
+ <div id="duelBars">
+  <div class="combatant ally"><div><b></b><small></small></div><div class="meter"><i></i></div><span></span></div>
+  <div class="combatant rival"><div><b></b><small></small></div><div class="meter"><i></i></div><span></span></div>
+ </div>
+ <div id="duelMove"><strong></strong><small></small></div>
+ <div id="duelGain" hidden></div>
+ <button id="skip" title="跳过本次演出"><i data-lucide="skip-forward"></i>跳过</button>
+</dialog>
+<dialog id="outfit" aria-label="转职与换装">
+ <div class="title"><i data-lucide="shirt"></i><h2>转职与换装</h2><button class="close" title="取消"><i data-lucide="x"></i></button></div>
+ <div class="dress">
+ <div class="stand"><div id="preview"></div><b>Gemini</b></div>
+ <div class="options">
+ <h3>职业</h3>
+ <div class="choices"><button id="mage"><i data-lucide="sparkles"></i>星术师</button><button id="knight"><i data-lucide="shield"></i>星辉骑士</button></div>
+ <h3>武器</h3>
+ <div class="choices"><button id="staff"><i data-lucide="wand-sparkles"></i>星辰杖</button><button id="sword"><i data-lucide="sword"></i>霜月剑</button></div>
+ <p id="numbers"></p>
+ <p id="talent"></p>
+ <button class="gold" id="apply">确认出战</button>
+ </div>
+ </div>
+</dialog>
+<dialog id="atlas">
+ <div class="title"><i data-lucide="map"></i><h2>风誓桥战役</h2><button class="close" title="返回"><i data-lucide="x"></i></button></div>
+ <div id="list"></div>
+</dialog>
+<dialog id="forecast">
+ <div class="title"><i data-lucide="crosshair"></i><h2 id="target"></h2><button class="close" title="取消"><i data-lucide="x"></i></button></div>
+ <div id="match"><div id="mask"></div><div><strong id="accuracy"></strong><span id="amount"></span></div></div>
+ <p id="calc"></p><p id="critical"></p><p id="risk"></p>
+ <button id="inspect"><i data-lucide="book-open"></i>对手属性</button>
+ <div class="choices"><button class="close">返回</button><button id="strike" class="gold"></button></div>
+</dialog>
+<dialog id="pause">
+ <div class="title"><i data-lucide="scroll-text"></i><h2>作战记录</h2><button class="close" title="返回"><i data-lucide="x"></i></button></div>
+ <div id="log"></div>
+ <div class="pauseTools"><button id="chapters"><i data-lucide="map"></i>战役选关</button>
+ <button id="rosterOpen"><i data-lucide="book-open"></i>角色志</button></div>
+ <div class="choices"><button id="reset"><i data-lucide="rotate-ccw"></i>重新挑战</button><button class="gold close">继续战斗</button></div>
+</dialog>
+<dialog id="result"><i data-lucide="crown"></i><h2></h2><p></p>
+ <div id="growthSummary"></div>
+ <button id="next" class="gold"></button>
+ <div class="choices"><button id="retry">再次挑战</button><button id="selectStage">战役选关</button></div>
+</dialog>
+</main>
+<div id="splash">风誓桥 · 正在准备战场</div>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>
